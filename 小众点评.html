@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>小众点评 - 小小美食家/游玩家</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* 避免小孩拖动文字，但不影响输入 */
+        }
+
+        body {
+            background: linear-gradient(145deg, #f9e7b3 0%, #f5cda0 100%);
+            font-family: 'Comic Neue', 'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', cursive, sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 主容器 - 可爱卡片风格 */
+        .app-container {
+            max-width: 1300px;
+            width: 100%;
+            background: #fffef7;
+            border-radius: 72px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.2), 0 8px 12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            padding: 20px 24px 32px;
+            transition: all 0.2s ease;
+            border: 3px solid #ffb882;
+        }
+
+        /* 头部区域 */
+        .hero {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            background: linear-gradient(135deg, #ff8c5a, #ffb347);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 3px 3px 0 #ffeecc;
+            letter-spacing: 2px;
+            display: inline-block;
+            padding: 0 20px;
+        }
+
+        .hero .sub {
+            font-size: 1.3rem;
+            color: #c46d2b;
+            background: #fff0d8;
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 60px;
+            margin-top: 8px;
+            font-weight: bold;
+        }
+
+        /* 两个主要区域网格 */
+        .dashboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            margin: 25px 0 30px;
+        }
+
+        /* 左边：点评表单 */
+        .review-card {
+            flex: 1.2;
+            min-width: 260px;
+            background: #fffaec;
+            border-radius: 56px;
+            padding: 20px 24px;
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.05);
+            border: 2px solid #ffe1b3;
+            transition: transform 0.2s;
+        }
+
+        .review-card:hover {
+            transform: scale(0.98);
+        }
+
+        .section-title {
+            font-size: 1.9rem;
+            font-weight: bold;
+            color: #b45f2b;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            border-left: 12px solid #ffaa55;
+            padding-left: 20px;
+        }
+
+        .section-title span {
+            font-size: 2rem;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #a55728;
+            margin-bottom: 8px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 1.1rem;
+            font-family: inherit;
+            border-radius: 48px;
+            border: 2px solid #ffcf9a;
+            background: white;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #ff9f4a;
+            box-shadow: 0 0 0 3px rgba(255, 160, 60, 0.3);
+        }
+
+        textarea {
+            border-radius: 32px;
+            resize: vertical;
+        }
+
+        .emoji-rating {
+            display: flex;
+            gap: 15px;
+            justify-content: space-around;
+            background: #fff2e0;
+            padding: 12px;
+            border-radius: 60px;
+            flex-wrap: wrap;
+        }
+
+        .rating-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 100px;
+            transition: all 0.1s ease;
+            background: white;
+            min-width: 70px;
+        }
+
+        .rating-option.selected {
+            background: #ffe1b0;
+            box-shadow: 0 6px 0 #cc8b47;
+            transform: translateY(-2px);
+        }
+
+        .rating-emoji {
+            font-size: 2.8rem;
+        }
+
+        .rating-label {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #b45a2b;
+        }
+
+        .btn-submit {
+            background: #ffaa55;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            font-size: 1.6rem;
+            font-weight: bold;
+            font-family: inherit;
+            color: white;
+            text-shadow: 2px 2px 0 #c26e2e;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.1s linear;
+            margin-top: 16px;
+            box-shadow: 0 8px 0 #b4622a;
+        }
+
+        .btn-submit:active {
+            transform: translateY(3px);
+            box-shadow: 0 4px 0 #b4622a;
+        }
+
+        /* 右边点评列表 */
+        .reviews-list-card {
+            flex: 1.8;
+            min-width: 300px;
+            background: #fffaf0;
+            border-radius: 56px;
+            padding: 20px 24px;
+            border: 2px solid #ffe1b3;
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .reviews-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .clear-btn {
+            background: #ffcf9a;
+            border: none;
+            padding: 8px 18px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 40px;
+            cursor: pointer;
+            color: #a14f1f;
+            transition: 0.1s;
+        }
+
+        .clear-btn:active {
+            transform: scale(0.96);
+        }
+
+        .reviews-scroll {
+            max-height: 460px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        /* 每一条点评卡片 */
+        .review-item {
+            background: white;
+            border-radius: 48px;
+            padding: 16px 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.05);
+            border-left: 12px solid #ffc285;
+            transition: all 0.2s;
+        }
+
+        .review-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .review-category {
+            background: #ffe3c2;
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #bd6b2a;
+        }
+
+        .review-name {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #5c3e1f;
+        }
+
+        .review-rating {
+            font-size: 1.9rem;
+            margin-left: auto;
+            letter-spacing: 5px;
+        }
+
+        .review-comment {
+            font-size: 1rem;
+            color: #4f3a24;
+            background: #fff5e9;
+            padding: 8px 15px;
+            border-radius: 28px;
+            margin-top: 8px;
+            word-break: break-word;
+        }
+
+        .review-date {
+            font-size: 0.7rem;
+            color: #bb8b60;
+            margin-top: 8px;
+            text-align: right;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #cfa87b;
+            font-size: 1.3rem;
+            background: #fff3e6;
+            border-radius: 60px;
+        }
+
+        /* 彩蛋趣味小贴士 */
+        .fun-tip {
+            background: #ffedd5;
+            border-radius: 40px;
+            padding: 12px 20px;
+            margin-top: 20px;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #c05f2a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 760px) {
+            .app-container {
+                padding: 15px;
+            }
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            .section-title {
+                font-size: 1.5rem;
+            }
+            .rating-emoji {
+                font-size: 2rem;
+            }
+        }
+
+        /* 滚动条可爱风格 */
+        .reviews-scroll::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        .reviews-scroll::-webkit-scrollbar-track {
+            background: #ffe0bd;
+            border-radius: 20px;
+        }
+
+        .reviews-scroll::-webkit-scrollbar-thumb {
+            background: #ffac6f;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="hero">
+        <h1>🍭 小众点评 · 小小观察家 🍬</h1>
+        <div class="sub">⭐ 给12岁以下的小朋友们专属点评乐园 ⭐</div>
+    </div>
+
+    <div class="dashboard">
+        <!-- 左侧 发布点评区 -->
+        <div class="review-card">
+            <div class="section-title">
+                <span>✏️</span> 我来点评！
+            </div>
+            <div class="input-group">
+                <label>🍔 给什么取个名字？</label>
+                <input type="text" id="itemName" placeholder="例：超级巧克力蛋糕、游乐园小火车" maxlength="30">
+            </div>
+            <div class="input-group">
+                <label>🏷️ 属于哪个类别？</label>
+                <select id="category">
+                    <option value="美食">🍕 美食</option>
+                    <option value="游玩">🎠 游玩</option>
+                    <option value="玩具">🧸 玩具</option>
+                    <option value="书籍">📚 书籍</option>
+                    <option value="其他">✨ 其他</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>😋 我的星级表情 (点一点!)</label>
+                <div class="emoji-rating" id="emojiRatingContainer">
+                    <!-- 动态js生成也可以，但直接写固定选项方便 -->
+                </div>
+                <input type="hidden" id="ratingValue" value="3">
+            </div>
+            <div class="input-group">
+                <label>💬 小小点评语 (选填)</label>
+                <textarea rows="2" id="commentText" placeholder="比如：太好吃啦，下次还要来！" maxlength="100"></textarea>
+            </div>
+            <button class="btn-submit" id="submitBtn">🌟 发布点评 🌟</button>
+        </div>
+
+        <!-- 右侧 所有点评列表 -->
+        <div class="reviews-list-card">
+            <div class="reviews-header">
+                <div class="section-title" style="border-left-color: #ffaa88; margin-bottom: 0;">
+                    <span>📋</span> 小小点评榜
+                </div>
+                <button class="clear-btn" id="clearAllBtn">🧹 清空所有点评</button>
+            </div>
+            <div class="reviews-scroll" id="reviewsListContainer">
+                <!-- 动态点评卡片会显示在这里 -->
+                <div class="empty-message">✨ 还没有点评～ 快来分享你的小发现吧 ✨</div>
+            </div>
+        </div>
+    </div>
+    <div class="fun-tip">
+        <span>🐣 小贴士：</span> 每个小朋友都可以点评喜欢的玩具、零食、游乐设施！点击表情就能选星哦 ⭐
+    </div>
+</div>
+
+<script>
+    // ---------- 小众点评核心逻辑 ----------
+    // 表情选项配置: 1颗心(很差)到5颗心(超棒)
+    const ratingOptions = [
+        { value: 1, emoji: "😞", label: "好伤心" },
+        { value: 2, emoji: "😕", label: "一般般" },
+        { value: 3, emoji: "🙂", label: "还不错" },
+        { value: 4, emoji: "😋", label: "好喜欢" },
+        { value: 5, emoji: "🤩", label: "超超棒" }
+    ];
+
+    // 存储点评的数据数组
+    let reviewsArray = [];
+
+    // 当前选中的评分值 (默认3)
+    let currentRating = 3;
+
+    // DOM 元素
+    const itemNameInput = document.getElementById('itemName');
+    const categorySelect = document.getElementById('category');
+    const commentTextarea = document.getElementById('commentText');
+    const ratingContainer = document.getElementById('emojiRatingContainer');
+    const ratingHidden = document.getElementById('ratingValue');
+    const submitBtn = document.getElementById('submitBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const reviewsContainer = document.getElementById('reviewsListContainer');
+
+    // ---------- 渲染评分表情选项 ----------
+    function buildRatingSelector() {
+        ratingContainer.innerHTML = '';
+        ratingOptions.forEach(opt => {
+            const optionDiv = document.createElement('div');
+            optionDiv.classList.add('rating-option');
+            if (currentRating === opt.value) {
+                optionDiv.classList.add('selected');
+            }
+            optionDiv.setAttribute('data-value', opt.value);
+            
+            const emojiSpan = document.createElement('div');
+            emojiSpan.classList.add('rating-emoji');
+            emojiSpan.textContent = opt.emoji;
+            const labelSpan = document.createElement('div');
+            labelSpan.classList.add('rating-label');
+            labelSpan.textContent = opt.label;
+            
+            optionDiv.appendChild(emojiSpan);
+            optionDiv.appendChild(labelSpan);
+            
+            optionDiv.addEventListener('click', (e) => {
+                // 更新选中样式
+                document.querySelectorAll('.rating-option').forEach(optEl => {
+                    optEl.classList.remove('selected');
+                });
+                optionDiv.classList.add('selected');
+                currentRating = opt.value;
+                ratingHidden.value = currentRating;
+            });
+            ratingContainer.appendChild(optionDiv);
+        });
+    }
+
+    // 获取当前点评表单数据并且校验
+    function getCurrentReviewData() {
+        let name = itemNameInput.value.trim();
+        if (name === "") {
+            alert("🐣 给这个宝贝起个名字吧！例如：小熊软糖 🍬");
+            return null;
+        }
+        if (name.length > 30) {
+            alert("名字不能超过30个字哟～ 缩短一点点吧✨");
+            return null;
+        }
+        const category = categorySelect.value;
+        const rating = currentRating;
+        const comment = commentTextarea.value.trim() === "" ? "没有留下文字，但表情代表我的心~" : commentTextarea.value.trim();
+        if (comment.length > 100) {
+            alert("点评语最多100字，稍微精简一下吧小作家 ✏️");
+            return null;
+        }
+        // 生成当前时间
+        const now = new Date();
+        const dateStr = `${now.getFullYear()}年${now.getMonth()+1}月${now.getDate()}日 ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+        // 根据评分映射表情符号
+        let ratingEmoji = "";
+        for (let opt of ratingOptions) {
+            if (opt.value === rating) {
+                ratingEmoji = opt.emoji;
+                break;
+            }
+        }
+        // 额外展示几个星星字符做装饰
+        let starString = "";
+        for (let i = 0; i < rating; i++) starString += "⭐";
+        if (rating < 5) for (let i = rating; i < 5; i++) starString += "☆";
+        
+        return {
+            id: Date.now() + Math.random() * 10000,
+            name: name,
+            category: category,
+            rating: rating,
+            ratingEmoji: ratingEmoji,
+            starString: starString,
+            comment: comment,
+            date: dateStr,
+        };
+    }
+
+    // 渲染右侧点评列表 (根据 reviewsArray)
+    function renderReviews() {
+        if (!reviewsContainer) return;
+        if (reviewsArray.length === 0) {
+            reviewsContainer.innerHTML = `<div class="empty-message">🐣 还没有点评～ 快来分享你的小发现吧 🌈</div>`;
+            return;
+        }
+        // 倒序排列，最新的显示在最上面
+        const sortedReviews = [...reviewsArray].reverse();
+        reviewsContainer.innerHTML = '';
+        for (let review of sortedReviews) {
+            const reviewDiv = document.createElement('div');
+            reviewDiv.classList.add('review-item');
+            
+            // 头部: 类别标签 + 名称 + 表情星级
+            const headerDiv = document.createElement('div');
+            headerDiv.classList.add('review-header');
+            
+            const categorySpan = document.createElement('span');
+            categorySpan.classList.add('review-category');
+            let categoryIcon = "🍕";
+            if (review.category === '美食') categoryIcon = "🍕";
+            else if (review.category === '游玩') categoryIcon = "🎠";
+            else if (review.category === '玩具') categoryIcon = "🧸";
+            else if (review.category === '书籍') categoryIcon = "📚";
+            else categoryIcon = "✨";
+            categorySpan.textContent = `${categoryIcon} ${review.category}`;
+            
+            const nameSpan = document.createElement('span');
+            nameSpan.classList.add('review-name');
+            nameSpan.textContent = review.name;
+            
+            const ratingSpan = document.createElement('span');
+            ratingSpan.classList.add('review-rating');
+            // 显示表情 + 星星文字组合 让小朋友看得更开心
+            ratingSpan.innerHTML = `${review.ratingEmoji} ${review.starString}`;
+            
+            headerDiv.appendChild(categorySpan);
+            headerDiv.appendChild(nameSpan);
+            headerDiv.appendChild(ratingSpan);
+            
+            // 点评语
+            const commentDiv = document.createElement('div');
+            commentDiv.classList.add('review-comment');
+            commentDiv.textContent = `“${review.comment}”`;
+            
+            // 日期
+            const dateDiv = document.createElement('div');
+            dateDiv.classList.add('review-date');
+            dateDiv.textContent = `📅 ${review.date}`;
+            
+            reviewDiv.appendChild(headerDiv);
+            reviewDiv.appendChild(commentDiv);
+            reviewDiv.appendChild(dateDiv);
+            
+            reviewsContainer.appendChild(reviewDiv);
+        }
+    }
+
+    // 保存数据到 localStorage (让小朋友刷新页面也不会丢失点评)
+    function saveToLocalStorage() {
+        try {
+            localStorage.setItem('kidsMiniReviews', JSON.stringify(reviewsArray));
+        } catch(e) { console.warn("存储失败"); }
+    }
+
+    // 加载本地数据
+    function loadFromLocalStorage() {
+        const stored = localStorage.getItem('kidsMiniReviews');
+        if (stored) {
+            try {
+                const parsed = JSON.parse(stored);
+                if (Array.isArray(parsed)) {
+                    reviewsArray = parsed;
+                }
+            } catch(e) { console.warn("读取失败"); }
+        }
+        // 如果为空，展示默认两条有趣示例点评，让界面更生动（适合小朋友第一次使用）
+        if (reviewsArray.length === 0) {
+            // 添加两个示例吸引注意力
+            const sample1 = {
+                id: 1001,
+                name: "恐龙巧克力饼干",
+                category: "美食",
+                rating: 5,
+                ratingEmoji: "🤩",
+                starString: "⭐⭐⭐⭐⭐",
+                comment: "咬一口脆脆的，恐龙形状太酷啦！我全部吃光光～",
+                date: "2025年3月1日 16:20"
+            };
+            const sample2 = {
+                id: 1002,
+                name: "公园大滑梯",
+                category: "游玩",
+                rating: 4,
+                ratingEmoji: "😋",
+                starString: "⭐⭐⭐⭐☆",
+                comment: "超级快，咻的一下！要是再高一点就更好玩了。",
+                date: "2025年3月5日 10:15"
+            };
+            reviewsArray.push(sample1, sample2);
+            saveToLocalStorage();
+        }
+        renderReviews();
+    }
+
+    // 添加新点评
+    function addNewReview() {
+        const newReview = getCurrentReviewData();
+        if (!newReview) return false;
+        reviewsArray.unshift(newReview);  // 新加到数组最前面 (展示时再倒序展示最新，但unshift后render倒序会让最新的在最上面)
+        // 但为了render时一致性：renderReviews已经做了reverse, unshift会让最新在数组头部，而render时reverse则最新会出现在最上面（正确）
+        saveToLocalStorage();
+        renderReviews();
+        // 清空表单字段，但保留一点体验（保留类别和评分重置为默认）同时让名字和评语清空
+        itemNameInput.value = "";
+        commentTextarea.value = "";
+        // 评分重置为默认 3（还不错）
+        currentRating = 3;
+        ratingHidden.value = 3;
+        // 重置高亮样式
+        document.querySelectorAll('.rating-option').forEach(opt => {
+            opt.classList.remove('selected');
+            if (opt.getAttribute('data-value') == 3) {
+                opt.classList.add('selected');
+            }
+        });
+        // 类别重置为美食（比较快乐）
+        categorySelect.value = "美食";
+        // 弹出小祝贺语 (非阻塞)
+        const toastMsg = document.createElement('div');
+        toastMsg.textContent = "🎉 点评发布成功！好棒哟 🎉";
+        toastMsg.style.position = "fixed";
+        toastMsg.style.bottom = "30px";
+        toastMsg.style.left = "50%";
+        toastMsg.style.transform = "translateX(-50%)";
+        toastMsg.style.backgroundColor = "#ffb347";
+        toastMsg.style.color = "white";
+        toastMsg.style.padding = "12px 24px";
+        toastMsg.style.borderRadius = "60px";
+        toastMsg.style.fontWeight = "bold";
+        toastMsg.style.fontSize = "1.2rem";
+        toastMsg.style.zIndex = "999";
+        toastMsg.style.boxShadow = "0 5px 15px rgba(0,0,0,0.2)";
+        document.body.appendChild(toastMsg);
+        setTimeout(() => {
+            toastMsg.style.opacity = "0";
+            setTimeout(() => toastMsg.remove(), 500);
+        }, 1500);
+        return true;
+    }
+
+    // 清空所有点评 (需要二次确认，因为小朋友可能误触)
+    function clearAllReviews() {
+        if (reviewsArray.length === 0) return;
+        const confirmClear = confirm("🧸 真的要删除所有点评吗？删掉就找不到啦～ 确定吗？");
+        if (confirmClear) {
+            reviewsArray = [];
+            saveToLocalStorage();
+            renderReviews();
+            // 友好提示
+            alert("✨ 已清空所有点评，可以开始写新点评咯 ✨");
+        }
+    }
+
+    // 绑定事件和初始化页面
+    function init() {
+        buildRatingSelector();
+        loadFromLocalStorage();
+        submitBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            addNewReview();
+        });
+        clearAllBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            clearAllReviews();
+        });
+        // 给输入框增加趣味限制（防止过长简单提醒）
+        itemNameInput.addEventListener('input', function() {
+            if (itemNameInput.value.length > 30) {
+                itemNameInput.value = itemNameInput.value.slice(0,30);
+                alert("名字最长30个字符哟😊");
+            }
+        });
+        commentTextarea.addEventListener('input', function() {
+            if (commentTextarea.value.length > 100) {
+                commentTextarea.value = commentTextarea.value.slice(0,100);
+                alert("点评语不能超过100字，可以简单说～");
+            }
+        });
+    }
+
+    // 运行
+    init();
+</script>
+</body>
+</html>
